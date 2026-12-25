@@ -321,12 +321,19 @@ def test_models_in_a_bengali_folder(components, tmp_path, monkeypatch):
     assert list((tmp_path / "ProgramData").rglob("ben.traineddata"))  # still in use by this process
 
 
+def link_or_copy(source: str, target: str) -> None:
+    try:
+        os.link(source, target)
+    except OSError:  # on another drive
+        shutil.copyfile(source, target)
+
+
 @pytest.mark.skipif(sys.platform != "win32" or not PACKAGED.exists(), reason="needs the packaged Windows program")
 def test_program_under_a_bengali_user_name(components, tmp_path):
     """Everything under C:\\Users\\রহিম: the program, its settings, its temporary files and the document."""
     home = tmp_path / "রহিম উদ্দিন"
     program = home / "Programs" / "BanglaOCRStudio"
-    shutil.copytree(components.app_dir, program, copy_function=os.link)
+    shutil.copytree(components.app_dir, program, copy_function=link_or_copy)
     source = home / "নথি.png"
     shutil.copy(DATA / "tilted.png", source)
     places = {"USERPROFILE": home, "APPDATA": home / "Roaming", "LOCALAPPDATA": home / "Local", "TEMP": home, "TMP": home}

@@ -41,6 +41,8 @@ The rules are in `automation.toml`:
 
 On GitHub: **Actions → Weekly update → Run workflow**. Tick the box to make a release even if nothing is new.
 
+Choose another branch than `main` to try something out: everything is built and tested, but nothing is published.
+
 ### Switch it off
 
 On GitHub: **Actions → Weekly update → ··· → Disable workflow**. Users can still be given updates by hand, see below.

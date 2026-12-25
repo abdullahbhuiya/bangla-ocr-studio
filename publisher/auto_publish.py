@@ -54,7 +54,10 @@ def signing_key() -> Ed25519PrivateKey:
 
 
 def git(*arguments: str) -> str:
-    return subprocess.run(["git", *arguments], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+    result = subprocess.run(["git", *arguments], cwd=ROOT, check=False, capture_output=True, text=True)
+    if result.returncode:
+        stop(f"git {arguments[0]}: {result.stderr.strip()}")
+    return result.stdout.strip()
 
 
 def collect(plan: dict, accepted: list[str], incoming: Path, outgoing: Path) -> list[str]:
@@ -148,8 +151,8 @@ def main() -> None:
         if git("status", "--porcelain", "--untracked-files=no"):
             message = "; ".join(f"{auto_update.SHOWN[n]}: {auto_update.summary(plan['groups'][n]['changes'], 3)}" for n in accepted)
             git("commit", "--all", "--message", f"Automatic update\n\n{message}")
-        if not arguments.dry_run:
-            git("push", "origin", "HEAD:main")
+            if not arguments.dry_run:  # refused if somebody changed the repository during the build
+                git("push", "origin", "HEAD:main")
         command = [
             sys.executable, str(ROOT / "publisher" / "publish_release.py"), str(folder), "--repo", arguments.repo, "--tag", tag,
             "--title", title, "--notes-file", str(folder / "notes.md"), "--target", git("rev-parse", "HEAD"), "--yes",

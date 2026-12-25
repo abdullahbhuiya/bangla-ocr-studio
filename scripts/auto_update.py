@@ -414,8 +414,10 @@ def _restore() -> None:
 
 
 def _run(name: str, command: list[str]) -> None:
+    """Run other people's software. It has no business with GitHub, so it is not told that it runs there."""
     print(f"\n==== {name}", flush=True)
-    result = subprocess.run(command, cwd=ROOT, check=False)
+    environment = {key: value for key, value in os.environ.items() if not key.startswith(("GITHUB_", "ACTIONS_", "RUNNER_"))}
+    result = subprocess.run(command, cwd=ROOT, env=environment, check=False)
     if result.returncode:
         raise RuntimeError(f"{name} failed with code {result.returncode}")
 

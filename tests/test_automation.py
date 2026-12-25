@@ -340,6 +340,12 @@ def test_what_breaks_the_program_is_left_out(monkeypatch, tmp_path):
     assert tried == [["tesseract", "ocr-pipeline", "program"], ["tesseract"], ["tesseract", "ocr-pipeline"], ["tesseract", "program"]]
 
 
+def test_the_build_does_not_see_github(monkeypatch, tmp_path):
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "output"))
+    monkeypatch.setenv("KEPT", "yes")
+    auto_update._run("test", [sys.executable, "-c", "import os; assert 'GITHUB_OUTPUT' not in os.environ and os.environ['KEPT']"])
+
+
 def test_a_broken_program_is_never_published(monkeypatch, tmp_path):
     def attempt(*arguments):
         raise RuntimeError("no")
