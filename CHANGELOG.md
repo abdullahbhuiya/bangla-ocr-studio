@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12-25)
+
+- The manual explains where updates come from.
+- Screen readers name the progress bar in the language of the program.
+
+বাংলায়:
+
+- আপডেট কোথা থেকে আসে, নির্দেশিকায় তা লেখা হয়েছে।
+- স্ক্রিন রিডার এখন অগ্রগতির রেখাটির নাম বাংলায় বলে।
+
 ## 1.0.0 (2026-12-25)
 
 First release.

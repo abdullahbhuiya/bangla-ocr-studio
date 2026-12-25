@@ -374,6 +374,7 @@ class MainWindow(QMainWindow):
             box.setText(t(f"format.{kind}"))
         self.document_language.setAccessibleName(t("option.language"))
         self.language_box.setAccessibleName(t("settings.interface_language"))
+        self.matra.setAccessibleName(t("footer.progress"))
         self._fill_document_languages()
         self.model.retranslate()
         self._show_messages_again()

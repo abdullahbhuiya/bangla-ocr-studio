@@ -28,7 +28,6 @@ class MatraProgress(QWidget):
         super().__init__()
         self._share = 0.0
         self.setFixedHeight(7)
-        self.setAccessibleName("Progress")
 
     def set_share(self, share: float) -> None:
         share = min(1.0, max(0.0, share))

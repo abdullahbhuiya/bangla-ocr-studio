@@ -2,7 +2,10 @@
 
 Turns scanned Bengali and English documents into searchable PDF, plain text, Markdown and Word files. It is a desktop program for Windows 10 and 11 (64-bit) and works without the internet.
 
-**বাংলা ব্যবহার নির্দেশিকা:** [docs/BanglaOCRStudio_Manual_bn.pdf](docs/BanglaOCRStudio_Manual_bn.pdf)
+**বাংলায়:** স্ক্যান করা বাংলা ও ইংরেজি নথি থেকে সার্চ করা যায় এমন PDF, সাধারণ টেক্সট, মার্কডাউন ও ওয়ার্ড ফাইল বানানোর প্রোগ্রাম। Windows 10 ও 11-এ চলে, OCR-এর জন্য ইন্টারনেট লাগে না।
+[ইনস্টলার নামান](https://github.com/abdullahbhuiya/bangla-ocr-studio/releases/latest/download/BanglaOCRStudio_Setup_x64.exe) | [ব্যবহার নির্দেশিকা (PDF)](docs/BanglaOCRStudio_Manual_bn.pdf)
+
+![The program after reading four documents](docs/manual/images/finished.png)
 
 ## What it does
 

@@ -25,6 +25,7 @@ import sys
 import tempfile
 import tomllib
 import traceback
+import unicodedata
 import urllib.error
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -357,6 +358,14 @@ def apply(plan: dict[str, Any], accepted: list[str]) -> None:
     CHANGELOG.write_text(f"{head}\n\n{entry}\n{rest}", encoding="utf-8", newline="\n")
 
 
+def changelog(version: str) -> dict[str, str]:
+    """What CHANGELOG.md says about a version. The Bengali part follows a line that says "বাংলায়:"."""
+    text = unicodedata.normalize("NFC", CHANGELOG.read_text(encoding="utf-8"))  # keyboards write য় in two ways
+    section = re.search(rf"^## {re.escape(version)}\b.*?\n\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    english, _, bengali = section.group(1).partition("বাংলায়:\n") if section else ("", "", "")
+    return {language: notes.strip() for language, notes in (("en", english), ("bn", bengali)) if notes.strip()}
+
+
 def notes_for(plan: dict[str, Any], accepted: list[str], component: str) -> dict[str, str]:
     """What users read about a new version of a part."""
     group = "models" if component.startswith("model-") else "program" if component == "app" else component
@@ -366,10 +375,7 @@ def notes_for(plan: dict[str, Any], accepted: list[str], component: str) -> dict
         changes = [change for change in changes if change["name"] == shown.get(component)]
     if changes:
         return {"en": f"{summary(changes)}.", "bn": f"{summary(changes)}।"}
-    if component == "app":
-        section = re.search(rf"^## {re.escape(app_version())}\b.*?\n\n(.*?)(?=^## |\Z)", CHANGELOG.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL)
-        return {"en": section.group(1).strip()} if section else {}
-    return {}
+    return changelog(app_version()) if component == "app" else {}
 
 
 # -- commands ------------------------------------------------------------------

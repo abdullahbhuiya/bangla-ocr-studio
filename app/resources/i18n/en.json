@@ -70,6 +70,7 @@
  "log.skipped.one": "1 file was skipped because its type is not supported",
  "time.seconds": "{value} s",
  "time.minutes": "{value} min",
+ "footer.progress": "Progress",
  "footer.ready": "Add files, then press START OCR.",
  "footer.waiting": "{count} files are waiting. Press START OCR.",
  "footer.waiting.one": "1 file is waiting. Press START OCR.",

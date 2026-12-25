@@ -2,7 +2,7 @@
 
 APP_NAME = "Bangla OCR Studio"
 APP_ID = "BanglaOCRStudio"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_PUBLISHER = "Bangla OCR Studio project"
 APP_COPYRIGHT = "Copyright (C) 2026 Bangla OCR Studio project"
 APP_LICENSE = "AGPL-3.0-or-later"

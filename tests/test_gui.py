@@ -174,7 +174,7 @@ def test_a_whole_batch_from_the_window(window, tmp_path):
     assert names == sorted(f"{n}_OCR.{k}" for n in ("english", "low_resolution") for k in ("pdf", "txt", "md", "docx"))
     assert any("english.png" in text for text in states) and 1 in pages  # file name and page number were shown
     assert "damaged.pdf" in window.activity.toPlainText()
-    assert window.start_button.isEnabled() and window.matra.accessibleName() is not None
+    assert window.start_button.isEnabled() and window.matra.accessibleName() == window.translate("footer.progress")
 
 
 def test_cancelling_from_the_window(window, tmp_path):

@@ -100,7 +100,7 @@ Stolen: do the same, and delete the old master key from `trusted_keys.py`.
 
 ## Publish a new version of the program
 
-1. Change the program. Raise `APP_VERSION` in `app/version.py`, for example to `1.1.0`, and add a section `## 1.1.0 (date)` with the changes to `CHANGELOG.md`. Users see this section in the update window.
+1. Change the program. Raise `APP_VERSION` in `app/version.py`, for example to `1.1.0`, and add a section `## 1.1.0 (date)` with the changes to `CHANGELOG.md`. Users see this section in the update window. What follows a line `বাংলায়:` is shown to those who use the program in Bengali.
 2. Build and test on your computer if you can: `build_windows.bat`.
 3. Push to `main`. A changed `app/version.py` starts the weekly update at once, and it builds, tests, signs and publishes the new version.
 

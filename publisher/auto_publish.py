@@ -82,9 +82,13 @@ def collect(plan: dict, accepted: list[str], incoming: Path, outgoing: Path) -> 
 
 def release_notes(plan: dict, accepted: list[str]) -> str:
     lines = [f"- **{auto_update.SHOWN[n]}**: {auto_update.summary(plan['groups'][n]['changes'], 40)}" for n in accepted]
-    first = "New versions, tested and packed automatically:" if lines else "The current version of the program."
+    if lines:
+        lines = ["New versions, tested and packed automatically:", "", *lines, ""]
+    elif auto_update.app_version() != plan["published"].get("app"):
+        for text in reversed(auto_update.changelog(auto_update.app_version()).values()):  # Bengali first
+            lines += [text, ""]
     return "\n".join([
-        first, "", *lines, *([""] if lines else []),
+        *lines,
         "**প্রথমবার ইনস্টল করতে** `BanglaOCRStudio_Setup_x64.exe` নামিয়ে চালান। আগে থেকে ইনস্টল করা থাকলে "
         "প্রোগ্রামের **আপডেট দেখুন** বোতাম চাপুন, এখান থেকে কিছু নামাতে হবে না।", "",
         "**First installation:** download and run `BanglaOCRStudio_Setup_x64.exe`. If the program is already installed, press "

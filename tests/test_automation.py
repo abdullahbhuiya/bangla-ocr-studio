@@ -370,6 +370,16 @@ def test_an_unknown_licence_stops_the_build(tmp_path):
         licenses.check_dlls(tmp_path)
 
 
+def test_release_notes_in_both_languages(monkeypatch, tmp_path):
+    file = tmp_path / "CHANGELOG.md"
+    monkeypatch.setattr(auto_update, "CHANGELOG", file)
+    file.write_text(
+        "# Changelog\n\n## 2.0.0 (2027-01-01)\n\n- New.\n\nবাংলা\u09df:\n\n- নতুন।\n\n## 1.0.0 (2026-12-25)\n\nFirst.\n", encoding="utf-8"
+    )
+    assert auto_update.changelog("2.0.0") == {"en": "- New.", "bn": "- নতুন।"}
+    assert auto_update.changelog("1.0.0") == {"en": "First."} and auto_update.changelog("3.0.0") == {}
+
+
 def test_the_owner_hears_only_about_what_matters():
     fine = {"check": "success", "build": "success", "publish": "success"}
     empty = {"groups": {}, "beyond": []}

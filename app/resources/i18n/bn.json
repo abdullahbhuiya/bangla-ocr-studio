@@ -68,6 +68,7 @@
  "log.skipped": "{count}টি ফাইলের ধরন সমর্থিত নয়, তাই বাদ গেছে",
  "time.seconds": "{value} সেকেন্ড",
  "time.minutes": "{value} মিনিট",
+ "footer.progress": "কাজের অগ্রগতি",
  "footer.ready": "ফাইল যোগ করুন, তারপর ‘OCR শুরু করুন’ চাপুন।",
  "footer.waiting": "{count}টি ফাইল অপেক্ষায় আছে। ‘OCR শুরু করুন’ চাপুন।",
  "footer.starting": "OCR ইঞ্জিন চালু হচ্ছে",
