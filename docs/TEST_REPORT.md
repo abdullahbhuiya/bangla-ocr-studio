@@ -1,32 +1,47 @@
-# Test report, version 1.0.0
+# Test report, version 1.0
 
-Tests from 25 December 2026. `build-report.md` lists the checksums of the files that were tested.
+Tests from 25 December 2026. `build-report.md` in every [release](https://github.com/abdullahbhuiya/bangla-ocr-studio/releases) lists the checksums of its files and what was tested for it.
 
 ## In short
 
-- The installer was built, installed on an empty system without network, used, updated, rolled back and uninstalled. Every check passed.
-- That system was **Wine 9.0**, a program that runs Windows software on Linux and presents itself as Windows 10. It finds missing files, wrong paths and crashes, but it is not Windows.
-- **Nothing has been tested on real Windows 10 or 11 yet.** Sections 16 (clean Windows 10 computer) and 20.12 (updater on Windows 10) of the specification stay open until that is done. `tests/clean_machine/` runs this test by itself in Windows Sandbox.
+- The program was built, installed, used, updated and uninstalled on **real Windows**: Windows Server 2025, which has the same core as Windows 11 24H2, and Windows Server 2022. GitHub sets these computers up anew for every run. Every check passed. The build, the automated tests, an update and the installation are repeated before every release.
+- **Windows 10 and 11 themselves have not been tested yet.** GitHub offers only the server editions. Sections 16 (clean Windows 10 computer) and 20.12 (updater on Windows 10) of the specification stay open until somebody does that. `tests/clean_machine/` runs this test by itself in Windows Sandbox.
 
-## Where the tests ran
+## Real Windows
+
+| Check | Windows Server | Result |
+|---|---|---|
+| `build_windows.ps1` on a computer without anything prepared for it | 2025 | Program, installer, portable ZIP and report in 16 minutes, 12 of them for the tests |
+| Automated tests on the packaged program | 2025 | 225 passed. Four more need git and ran on Linux |
+| Self-test: two scans and a mixed PDF, four formats each | both | 40 of 40 checks passed, while the firewall kept the program offline |
+| Installation without administrator rights, shortcuts, entry in the list of installed apps | both | Present and correct |
+| Window with two documents, START OCR | both | All four formats written, two seconds per page |
+| Uninstalling | both | Program, shortcuts and entry are gone |
+| All eight parts replaced by the installed updater | 2025 | Installed, self-test passed again |
+| "Check for Updates" and "Update All" pressed in the installed program, with the list and the packages on GitHub | both | OCRmyPDF and the font replaced 16 seconds after the click, the program stayed open |
+| The same buttons: program 1.0.0 to 1.0.1, then "Restore Previous Version", then 1.0.1 again | both | Each step took 7 to 11 seconds, download included. The program closed, opened again and said what had happened. OCR worked afterwards |
+| Scan with 300 pages | 2025 | Ten minutes on four processors, two seconds per page, at most 581 MB of memory. Text on all 300 pages |
+| Windows Defender with the definitions of that day | 2025 | Nothing found in the installer and the program folder. Its own test file was found |
+
+For the check with two parts, the version numbers in the installed program were lowered first, because nothing newer was published yet.
+
+## Where the other tests ran
 
 | System | What ran there |
 |---|---|
-| Linux, Python 3.12 | 206 automated tests on the source code (two more need Windows) |
-| Wine 9.0 as Windows 10, Python 3.12.16 for Windows | 208 automated tests on the packaged program and the official Tesseract 5.5.6 for Windows |
+| Linux, Python 3.12 | Automated tests on the source code |
+| Wine 9.0 as Windows 10, Python 3.12.16 for Windows | Automated tests on the packaged program and the official Tesseract 5.5.6 for Windows |
 | Two more Wine systems, new and empty, without a network interface | Installer, window, batch, self-test, portable version, uninstaller |
 | The same, with a local HTTPS server | Updates, a faulty update, return to the previous version |
 
-Wine 9.0 lacks a few functions of Windows 10. Stand-ins were added to the test systems for `CopyFile2`, the colour profile library `mscms.dll` and the ICU library. None of them is in the installer.
+Wine runs Windows programs on Linux. It finds missing files, wrong paths and crashes, but it is not Windows. Stand-ins were added there for `CopyFile2`, the colour profile library `mscms.dll` and the ICU library. None of them is in the installer.
 
-## Installer and window
+## Installer and window, in Wine
 
 | Check | Result |
 |---|---|
 | Installation without administrator rights and without network | Finished in 15 seconds |
-| Desktop and Start Menu shortcuts, entry in the list of installed apps | Present, version 1.0.0 |
 | Python, Tesseract and OCRmyPDF on the system | None found |
-| Self-test of the installed program: two scans and a mixed PDF, four formats each | 40 of 40 checks passed |
 | Batch of six files with Bengali names, one of them damaged | 5 files done in all formats. The damaged one is marked with the reason |
 | Text in PDF, TXT and Word compared, for all five files | Identical |
 | Search for the longest Bengali word in the new PDFs | Found in every PDF whose text was read by OCR |
@@ -86,7 +101,7 @@ The samples in `tests/data` are modern print made for these tests:
 
 `test_updates.py` uses a local HTTPS server and real signed packages. It covers every case on the list: no update; updates of the program, Tesseract, Bengali model, English model and OCRmyPDF; several at once; Update All; single parts; interrupted download; wrong checksum; wrong signature; versions that do not fit together; no internet; failed installation; rollback; restart; update found during OCR; settings and results kept. It also covers expired and older lists, redirects without HTTPS and packages with dangerous file names.
 
-The packaged program was also updated by hand, with packages made by the publisher tools:
+The packaged program was also updated by hand in Wine, with packages made by the publisher tools:
 
 | Check | Result |
 |---|---|
@@ -102,9 +117,17 @@ The packaged program was also updated by hand, with packages made by the publish
 - Numbers of a list were read as a column of their own.
 - Buttons in the update window were cut off, and its message did not change while an update was downloaded.
 
+## The weekly update
+
+| Check | Result |
+|---|---|
+| Real new versions of OCRmyPDF (17.16.0) and pypdfium2 (5.16.0) put in by `auto_update.py`, built in Wine | All tests passed. A copy of 1.0.0 was updated to them |
+| First release, by GitHub alone | Built, tested, signed and published. All files were then downloaded again and checked |
+| Second release (1.0.1), by GitHub alone | Only the changed part was packed. The published 1.0.0 was updated to it first, as a test |
+| Looking for new versions while pretending to have old ones | Tesseract, the font, Python and the page direction model were found at their official addresses, and the files are the ones already in use |
+| A server that did not answer | Nothing was published and the owner was told. Since then, downloads are more patient and everything is tried twice |
+
 ## Not tested
 
-- Real Windows 10 and 11, with SmartScreen, antivirus programs and real screens.
-- `build_windows.ps1` and `tests/clean_machine/` on real Windows. PowerShell's analyser found no problems, and `build_windows.ps1` ran on Linux with stand-ins for the programs that it starts. The build steps themselves ran in Wine.
-- Updates from the GitHub repository itself. The tests used a local server.
-- Documents with hundreds of pages.
+- Windows 10 and Windows 11 themselves, with the SmartScreen warning, other antivirus programs, and real screens at 125 to 200 %.
+- `tests/clean_machine/start_sandbox.ps1`. The test inside it, `check.ps1`, ran on GitHub.

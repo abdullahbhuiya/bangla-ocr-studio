@@ -103,18 +103,20 @@ def _update_uninstall_entry(transaction: Transaction) -> None:
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, base) as root:
             names = [winreg.EnumKey(root, i) for i in range(winreg.QueryInfoKey(root)[0])]
-        for name in names:
-            with winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER, rf"{base}\{name}", 0, winreg.KEY_READ | winreg.KEY_SET_VALUE
-            ) as key:
-                try:
-                    location, _ = winreg.QueryValueEx(key, "InstallLocation")
-                except OSError:
-                    continue
-                if location and Path(location) == transaction.app_dir:
+    except OSError:  # nothing is installed for this user, so this is the portable version
+        return
+    for name in names:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"{base}\{name}") as key:
+                location, _ = winreg.QueryValueEx(key, "InstallLocation")
+        except OSError:  # another program's entry, without this value or closed to us
+            continue
+        if location and Path(location) == transaction.app_dir:
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"{base}\{name}", 0, winreg.KEY_SET_VALUE) as key:
                     winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, version)
-    except OSError:
-        log.warning("The list of installed apps was not updated", exc_info=True)
+            except OSError:
+                log.warning("The list of installed apps was not updated", exc_info=True)
 
 
 def _run_again_after_power_cut(transaction: Transaction, enabled: bool) -> None:

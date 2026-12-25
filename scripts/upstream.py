@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -135,20 +136,32 @@ def model(row: dict[str, str], newest: datetime) -> Found | None:
     return Found(new, len(data), hashlib.sha256(data).hexdigest(), row["version"], version)
 
 
+def tags(repository: str) -> list[str]:
+    command = ["git", "ls-remote", "--tags", "--refs", f"{GITHUB}/{repository}"]
+    listing = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    return re.findall(r"refs/tags/(\S+)$", listing, re.MULTILINE)
+
+
 def python(row: dict[str, str], newest: datetime, below: str) -> Found | None:
-    """The newest Python 3.12 of the project that also makes uv's Python builds."""
-    release = get_json(f"{RAW}/astral-sh/python-build-standalone/latest-release/latest-release.json")
-    built = datetime.strptime(release["tag"][:8], "%Y%m%d").replace(tzinfo=newest.tzinfo)
-    if built > newest:
+    """The newest Python 3.12 of the project that also makes uv's Python builds.
+
+    It publishes several times a month and names its releases after the day, so
+    this takes the last one that is old enough.
+    """
+    repository = "astral-sh/python-build-standalone"
+    days = sorted((tag for tag in tags(repository) if re.fullmatch(r"20\d{6}", tag)), reverse=True)
+    day = next((tag for tag in days if datetime.strptime(tag, "%Y%m%d").replace(tzinfo=newest.tzinfo) <= newest), "")
+    if day <= row["version"].split("+")[1]:
         return None
+    files = f"{GITHUB}/{repository}/releases/download/{day}"
     pattern = r"^([0-9a-f]{64})\s+\*?(cpython-(3\.\d+\.\d+)\+(\d+)-x86_64-pc-windows-msvc-install_only\.tar\.gz)$"
-    sums = get(f"{release['asset_url_prefix']}/SHA256SUMS").decode()
+    sums = get(f"{files}/SHA256SUMS").decode()
     current = Version(row["version"].split("+")[0])
     offered = [(Version(m[2]), m) for m in re.findall(pattern, sums, re.MULTILINE) if current < Version(m[2]) < Version(below)]
     if not offered:
         return None
     version, (checksum, name, number, build) = max(offered)
-    url = f"{release['asset_url_prefix']}/{name.replace('+', '%2B')}"
+    url = f"{files}/{name.replace('+', '%2B')}"
     data = get(url)
     if hashlib.sha256(data).hexdigest() != checksum:
         raise RuntimeError(f"{name} does not match SHA256SUMS")

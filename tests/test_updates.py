@@ -610,3 +610,29 @@ def test_registry_must_be_readable(lab):
 def test_status_objects_are_plain_data(lab):
     lab.publish({"tesseract": "5.5.7"})
     assert dataclasses.is_dataclass(lab.service().check().components[0])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
+def test_new_version_in_the_list_of_installed_apps(tmp_path):
+    import winreg
+    from types import SimpleNamespace
+
+    from app.updates.helper import _update_uninstall_entry
+
+    base, names = r"Software\Microsoft\Windows\CurrentVersion\Uninstall", ("BOS test, no folder", "BOS test, other", "BOS test, ours")
+    folders = {names[1]: str(tmp_path / "other"), names[2]: str(tmp_path / "BanglaOCRStudio") + "\\"}
+    try:
+        for name in names:
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{base}\{name}") as key:
+                winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "1.0.0")
+                if name in folders:
+                    winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, folders[name])
+        _update_uninstall_entry(SimpleNamespace(app_dir=tmp_path / "BanglaOCRStudio", data={"components": [{"id": "app", "to": "1.0.9"}]}))
+        shown = []
+        for name in names:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"{base}\{name}") as key:
+                shown.append(winreg.QueryValueEx(key, "DisplayVersion")[0])
+        assert shown == ["1.0.0", "1.0.0", "1.0.9"]
+    finally:
+        for name in names:
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, rf"{base}\{name}")

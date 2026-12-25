@@ -158,12 +158,12 @@ def test_language_model_changes_with_its_file(github):
     assert found.new == "4.1.0.20270115" and new in found.source["url"] and Version(found.new) > Version("4.1.0")
 
 
-def test_python_comes_with_its_published_checksum(github):
+def test_python_comes_with_its_published_checksum(github, monkeypatch):
     data, prefix = b"python", "https://github.com/astral-sh/python-build-standalone/releases/download/20270120"
     name = "cpython-3.12.17+20270120-x86_64-pc-windows-msvc-install_only.tar.gz"
     row = {**ROW, "id": "python", "version": "3.12.16+20261215"}
-    index = f"{upstream.RAW}/astral-sh/python-build-standalone/latest-release/latest-release.json"
-    github.files[index] = json.dumps({"tag": "20270120", "asset_url_prefix": prefix}).encode()
+    # The newest build is only a day old, but the one before it can be used
+    monkeypatch.setattr(upstream, "tags", lambda repository: ["20261215", "20270205", "20270120", "latest-release"])
     other = name.replace("3.12.17", "3.13.9")
     github.files[f"{prefix}/SHA256SUMS"] = f"{hashlib.sha256(data).hexdigest()}  {name}\n{'1' * 64}  {other}\n".encode()
     github.files[f"{prefix}/{name.replace('+', '%2B')}"] = data
