@@ -1,0 +1,83 @@
+[
+  {
+    "id": "python",
+    "name": "Python for Windows (python-build-standalone)",
+    "version": "3.12.16+20261215",
+    "license": "PSF-2.0 and others",
+    "homepage": "https://github.com/astral-sh/python-build-standalone",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only.tar.gz",
+    "verified_against": "SHA256SUMS published with the release"
+  },
+  {
+    "id": "tesseract",
+    "name": "Tesseract OCR, official Windows installer",
+    "version": "5.5.6.20261219",
+    "license": "Apache-2.0 and others",
+    "homepage": "https://github.com/tesseract-ocr/tesseract",
+    "url": "https://github.com/tesseract-ocr/tesseract/releases/download/5.5.6/tesseract-ocr-w64-setup-5.5.6.20261219.exe",
+    "verified_against": "InstallerSha256 in microsoft/winget-pkgs, tesseract-ocr.tesseract 5.5.6"
+  },
+  {
+    "id": "tessdata-ben",
+    "name": "tessdata_best model ben",
+    "version": "4.1.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/tesseract-ocr/tessdata_best",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/ben.traineddata",
+    "verified_against": "same contents at tag 4.1.0 and at this commit"
+  },
+  {
+    "id": "tessdata-eng",
+    "name": "tessdata_best model eng",
+    "version": "4.1.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/tesseract-ocr/tessdata_best",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/eng.traineddata",
+    "verified_against": "same contents at tag 4.1.0 and at this commit"
+  },
+  {
+    "id": "tessdata-osd",
+    "name": "tessdata_best model osd",
+    "version": "4.1.0",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/tesseract-ocr/tessdata_best",
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/osd.traineddata",
+    "verified_against": "same contents at tag 4.1.0 and at this commit"
+  },
+  {
+    "id": "font-bengali",
+    "name": "Noto Sans Bengali",
+    "version": "3.011",
+    "license": "OFL-1.1",
+    "homepage": "https://github.com/notofonts/bengali",
+    "url": "https://github.com/notofonts/bengali/releases/download/NotoSansBengali-v3.011/NotoSansBengali-v3.011.zip",
+    "verified_against": "downloaded over HTTPS from the project"
+  },
+  {
+    "id": "innosetup",
+    "name": "Inno Setup",
+    "version": "6.7.4",
+    "license": "Inno Setup License",
+    "homepage": "https://jrsoftware.org/isinfo.php",
+    "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe",
+    "verified_against": "Authenticode signature of Pyrsys B.V."
+  },
+  {
+    "id": "7zr",
+    "name": "7-Zip command line, standalone",
+    "version": "26.06",
+    "license": "LGPL-2.1-or-later",
+    "homepage": "https://www.7-zip.org",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+    "verified_against": "downloaded over HTTPS from the project"
+  },
+  {
+    "id": "7zip",
+    "name": "7-Zip",
+    "version": "26.06",
+    "license": "LGPL-2.1-or-later and others",
+    "homepage": "https://www.7-zip.org",
+    "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+    "verified_against": "downloaded over HTTPS from the project"
+  }
+]

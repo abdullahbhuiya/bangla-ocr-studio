@@ -1,0 +1,31 @@
+# Rules for the weekly automatic update, which .github/workflows/update.yml runs on GitHub.
+
+# A new version is used only when it has been public for this many days. Broken or
+# malicious releases are usually found and withdrawn within a few days.
+wait_days = 7
+
+# Small libraries change every few days. If nothing else is new, users get them
+# together, at most this often.
+quiet_days = 28
+
+# Never change these. Example: hold = ["pymupdf", "tesseract"]
+hold = []
+
+# The first version that needs a person. Such versions often need changes in the
+# program itself. When one appears, an issue in the repository says so.
+[below]
+python = "3.13"
+tesseract = "6"
+models = "5"
+fonts = "4"
+pyside6-essentials = "6.13"
+cryptography = "60"
+ocrmypdf = "18"
+python-docx = "2"
+pymupdf = "2"
+pypdfium2 = "6"
+
+# Versions above the limit that somebody has already looked at and turned down.
+# No issue is opened for them, only for this version and later ones.
+[looked_at_until]
+pymupdf = "3"  # 2.x also needs onnxruntime, numpy and pymupdf-layout: twice the size, for functions that are not used here

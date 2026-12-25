@@ -1,0 +1,22 @@
+build/
+dist/
+vendor/downloads/
+release/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+UserData/
+
+# Written by every build, for exactly the versions that it contains
+/LICENSES/
+/THIRD_PARTY_NOTICES.txt
+
+# Never publish keys
+*.pem
+*.key
+*passphrase*
+
+# Working files of the weekly update
+plan/
+older/

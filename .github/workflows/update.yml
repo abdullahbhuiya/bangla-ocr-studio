@@ -1,0 +1,221 @@
+# Once a week: look for new versions of Tesseract, OCRmyPDF and the other parts, put them into the program,
+# build and test it on Windows, sign the result and publish it. The rules are in automation.toml.
+#
+# Separate jobs, so that no job can do more than it needs:
+#   check     looks for new versions. Runs only our own scripts.
+#   build     runs other people's new software. Has no secrets and cannot change the repository.
+#   install   tries the finished installer on two computers that have never seen the build.
+#   publish   knows the signing key. Runs only our own scripts and takes nothing but packages from "build".
+#   report    writes an issue if a person is needed.
+name: Weekly update
+
+on:
+  schedule:
+    - cron: "23 3 * * 6"  # Saturday, 09:23 in Dhaka
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Make a release even if nothing changed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [app/version.py]  # a new version of the program itself
+
+permissions: {}
+
+concurrency:
+  group: weekly-update
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.find.outputs.due }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" scripts/automation_tools.py > "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --require-hashes --only-binary :all: \
+            -r "$RUNNER_TEMP/tools.txt" -r scripts/uv.lock
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Look for new versions
+        id: find
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python scripts/auto_update.py find --plan plan $FORCE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: plan
+          path: plan
+          retention-days: 30
+
+  build:
+    needs: check
+    if: needs.check.outputs.due == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.build.outputs.publish }}
+      rejected: ${{ steps.build.outputs.rejected }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: plan
+          path: plan
+      - name: Get the published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f plan/updates.json ]; then
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern BanglaOCRStudio_Portable_x64.zip --dir older
+            7z x -y -bso0 -oolder older/BanglaOCRStudio_Portable_x64.zip
+          fi
+      - name: Build and test
+        id: build
+        run: |
+          python -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/Scripts/python" scripts/automation_tools.py > "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/Scripts/python" -m pip install --quiet --require-hashes --only-binary :all: -r "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/Scripts/python" -X utf8 scripts/auto_update.py build --plan plan --output release --older older/BanglaOCRStudio
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: steps.build.outputs.publish == 'true'
+        with:
+          name: release
+          path: |
+            release/*.zip
+            release/*.exe
+            release/*.md
+            release/result.json
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            release/reports
+            build/build.log
+            build/tests.xml
+            build/self-test
+          if-no-files-found: ignore
+          retention-days: 30
+
+  install:
+    needs: [check, build]
+    if: needs.build.outputs.publish == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Install, use and uninstall
+        shell: powershell
+        run: |
+          $setup = (Resolve-Path release\BanglaOCRStudio_Setup_x64.exe).Path
+          & tests\clean_machine\check.ps1 -Setup $setup -Results (Join-Path $PWD results) -BuildServer
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: installed-on-${{ matrix.system }}
+          path: results
+          if-no-files-found: ignore
+          retention-days: 30
+
+  publish:
+    needs: [check, build, install]
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    outputs:
+      has_key: ${{ steps.key.outputs.has_key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Is there a signing key?
+        id: key
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: echo "has_key=$([ -n "$UPDATE_SIGNING_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Prepare Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" scripts/automation_tools.py > "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --require-hashes --only-binary :all: -r "$RUNNER_TEMP/tools.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Sign and publish
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: '"$RUNNER_TEMP/tools/bin/python" publisher/auto_publish.py --plan plan --release release --repo "$GITHUB_REPOSITORY"'
+
+  report:
+    needs: [check, build, install, publish]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        continue-on-error: true
+        with:
+          name: plan
+          path: plan
+      - name: Write or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS: ${{ toJSON(needs) }}
+          REJECTED: ${{ needs.build.outputs.rejected }}
+          HAS_KEY: ${{ needs.publish.outputs.has_key }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet origin main
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" scripts/automation_tools.py > "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --require-hashes --only-binary :all: -r "$RUNNER_TEMP/tools.txt"
+          "$RUNNER_TEMP/tools/bin/python" scripts/auto_report.py --repo "$GITHUB_REPOSITORY" --run "$RUN" --plan plan

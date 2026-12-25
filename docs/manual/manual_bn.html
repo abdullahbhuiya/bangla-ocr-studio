@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>Bangla OCR Studio: ব্যবহার নির্দেশিকা</title>
+<style>
+@font-face { font-family: "Noto Bengali"; src: url("../../resources/fonts/NotoSansBengali-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Noto Bengali"; src: url("../../resources/fonts/NotoSansBengali-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Noto Bengali"; src: url("../../resources/fonts/NotoSansBengali-Bold.ttf"); font-weight: 700; }
+@page { size: A4; margin: 20mm 20mm 19mm; }
+@page cover { margin: 0; }
+:root { --ink: #1b2a4a; --indigo: #2f4b8f; --marigold: #f2a900; --rule: #c9d1df; --quiet: #55617a; --desk: #eef1f6; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); font: 400 11pt/1.62 "Noto Bengali", "Open Sans", sans-serif; }
+h1, h2, h3 { line-height: 1.35; break-after: avoid; }
+h2 { margin: 9mm 0 3mm; padding-top: 2mm; border-top: 1.6mm solid var(--marigold); font-size: 17pt; font-weight: 700; }
+h3 { margin: 5mm 0 1.5mm; font-size: 12.5pt; font-weight: 600; color: var(--indigo); }
+p { margin: 0 0 2.6mm; }
+ol, ul { margin: 0 0 3mm; padding-left: 7mm; }
+ol { list-style: bengali; }
+li { margin-bottom: 1.3mm; }
+li::marker { color: var(--indigo); font-weight: 600; }
+b { font-weight: 600; }
+a { color: var(--indigo); }
+.cover { page: cover; display: flex; flex-direction: column; width: 210mm; height: 296.5mm; padding: 0 20mm; background: var(--indigo); color: #fff; break-after: page; }
+.cover .line { height: 3.6mm; margin: 92mm -20mm 0; background: var(--marigold); }
+.cover h1 { margin: 3mm 0 0; font-size: 44pt; font-weight: 700; line-height: 1.25; }
+.cover .what { font-size: 18pt; }
+.cover .foot { margin-top: auto; margin-bottom: 18mm; font-size: 11pt; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { width: 100%; border: 0.25mm solid var(--rule); display: block; }
+figure.small { width: 72%; }
+figcaption { margin-top: 1.4mm; color: var(--quiet); font-size: 9.5pt; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; break-inside: avoid; }
+table.long { break-inside: auto; }
+#mode, #files { break-before: page; margin-top: 0; }
+th, td { padding: 2mm 3mm 2mm 0; border-bottom: 0.25mm solid var(--rule); text-align: left; vertical-align: top; }
+th { border-bottom: 0.6mm solid var(--ink); font-weight: 600; }
+tr { break-inside: avoid; }
+td:first-child { width: 34%; font-weight: 600; }
+.note { margin: 3mm 0 4mm; padding: 2.6mm 4mm; background: var(--desk); border-left: 1.2mm solid var(--indigo); break-inside: avoid; }
+.note p:last-child { margin: 0; }
+code { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 9.5pt; overflow-wrap: anywhere; }
+nav ol { columns: 2; column-gap: 12mm; }
+nav a { color: inherit; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="line"></div>
+  <h1>Bangla OCR Studio</h1>
+  <p class="what">ব্যবহার নির্দেশিকা</p>
+  <p class="foot">সংস্করণ ১.০.০, ডিসেম্বর ২০২৬<br>Windows ১০ ও ১১ (৬৪-বিট)</p>
+</section>
+
+<p>স্ক্যান করা বই, দলিল বা ছবির লেখা কপি করা যায় না, খোঁজাও যায় না। Bangla OCR Studio সেই লেখা পড়ে সার্চ করা যায় এমন PDF, টেক্সট, মার্কডাউন ও ওয়ার্ড ফাইল বানিয়ে দেয়। বাংলা ও ইংরেজি দুটোই পড়ে। সব কাজ আপনার কম্পিউটারেই হয়, ইন্টারনেট লাগে না।</p>
+
+<nav>
+<ol>
+<li><a href="#install">ইনস্টল করা</a></li>
+<li><a href="#first">প্রথম নথি</a></li>
+<li><a href="#mode">স্মার্ট OCR না ফোর্স OCR?</a></li>
+<li><a href="#results">চার ধরনের ফলাফল</a></li>
+<li><a href="#quality">ভালো ফল পেতে</a></li>
+<li><a href="#settings">টুলস ও সেটিংস</a></li>
+<li><a href="#updates">আপডেট</a></li>
+<li><a href="#problems">সমস্যা হলে</a></li>
+<li><a href="#files">ফাইল, গোপনীয়তা ও আনইনস্টল</a></li>
+<li><a href="#limits">যা এখনো পারে না</a></li>
+</ol>
+</nav>
+
+<h2 id="install">ইনস্টল করা</h2>
+<p><b>যা লাগবে:</b> ৬৪-বিট Windows ১০ (সংস্করণ ১৮০৯ বা পরের) অথবা Windows ১১, ডিস্কে প্রায় ৫০০ MB জায়গা এবং অন্তত ৪ GB মেমোরি। বড় নথির জন্য ৮ GB ভালো। Python, Tesseract বা অন্য কিছু আলাদা করে ইনস্টল করতে হয় না, অ্যাডমিনিস্ট্রেটরের অনুমতিও লাগে না।</p>
+<ol>
+<li><b>BanglaOCRStudio_Setup_x64.exe</b> ফাইলে ডাবল ক্লিক করুন।</li>
+<li>“Windows protected your PC” লেখা নীল জানালা এলে <b>More info</b>, তারপর <b>Run anyway</b> চাপুন।</li>
+<li>ভাষা বেছে <b>OK</b> চাপুন। প্রোগ্রামটিও এই ভাষায় চালু হবে। পরে বদলানো যায়।</li>
+<li><b>পরের ধাপ</b> চাপতে থাকুন, শেষে <b>ইনস্টল করুন</b> চাপুন। এক-দুই মিনিট লাগে।</li>
+</ol>
+<p>ডেস্কটপ ও স্টার্ট মেনুতে Bangla OCR Studio-র আইকন পাবেন।</p>
+<div class="note">
+<p><b>নীল জানালাটি কেন আসে?</b> ইনস্টলারে টাকা দিয়ে কেনা ডিজিটাল স্বাক্ষর নেই, তাই Windows একে চেনে না। ফাইলটি আসল কি না দেখতে চাইলে PowerShell-এ নিচের লেখাটি চালিয়ে যে SHA-256 সংখ্যা পাবেন, সেটি ডাউনলোডের পাতায় দেওয়া সংখ্যার সঙ্গে মিলিয়ে নিন। না মিললে ফাইলটি চালাবেন না।</p>
+<p><code>Get-FileHash .\BanglaOCRStudio_Setup_x64.exe</code></p>
+</div>
+<p><b>ইনস্টল না করে চালাতে চাইলে</b> পোর্টেবল ZIP ফাইলটি কোনো ফোল্ডারে বা পেনড্রাইভে খুলে নিন, তারপর <b>BanglaOCRStudio.exe</b> চালান। সেটিংস ওই ফোল্ডারেই থাকে।</p>
+
+<h2 id="first">প্রথম নথি</h2>
+<figure>
+<img src="images/start.png" alt="প্রোগ্রামের মূল জানালা">
+<figcaption>মূল জানালা। বাঁয়ে ফাইলের তালিকা, ডানে কী চান তা বাছাই, নিচে সব সময় ‘OCR শুরু করুন’ বোতাম।</figcaption>
+</figure>
+<ol>
+<li><b>ফাইল দিন।</b> PDF বা ছবি টেনে এনে বড় ঘরটিতে ছেড়ে দিন, অথবা <b>ফাইল যোগ করুন</b> চাপুন। একসঙ্গে অনেক ফাইল দেওয়া যায়। <b>ফোল্ডার যোগ করুন</b> চাপলে ফোল্ডারের ভেতরের সব PDF ও ছবি তালিকায় আসে।</li>
+<li><b>ভাষা দেখুন।</b> ডানে ‘নথির ভাষা’ সাধারণত <b>বাংলা ও ইংরেজি</b> থাকাই ভালো।</li>
+<li><b>ফরম্যাট বাছুন।</b> শুরুতে চারটিই বাছাই করা থাকে। যেটি লাগবে না তার টিক তুলে দিন।</li>
+<li><b>ফলাফল কোথায় থাকবে দেখুন।</b> বদলাতে <b>বদলান…</b> চাপুন, অথবা <b>মূল ফাইলের ফোল্ডারেই</b> বেছে নিন।</li>
+<li><b>OCR শুরু করুন</b> চাপুন।</li>
+</ol>
+<figure>
+<img src="images/running.png" alt="কাজ চলার সময়ের জানালা">
+<figcaption>কাজ চলছে। হলুদ দাগ দেখায় কতটা শেষ। নিচে বাঁয়ে চলতি ফাইল ও পৃষ্ঠার নম্বর।</figcaption>
+</figure>
+<p>কাজ শেষ হলে একটি বার্তা আসে। তালিকার ফাইলে ডাবল ক্লিক করলে ফলাফল খোলে, আর <b>আউটপুট ফোল্ডার খুলুন</b> চাপলে সব ফাইল একসঙ্গে দেখা যায়। নতুন ফাইলের নামের শেষে <b>_OCR</b> থাকে, যেমন <i>প্রতিবেদন_OCR.docx</i>। আপনার মূল ফাইল কখনো বদলায় না। একই নামের ফাইল আগে থেকে থাকলে নতুনটির নামে (2) যোগ হয়।</p>
+<p><b>মাঝপথে থামাতে</b> ‘প্রক্রিয়া বাতিল করুন’ চাপুন। যেসব ফাইল শেষ হয়েছে সেগুলো থাকে, চলতি ফাইলের আধা-তৈরি কিছু পড়ে থাকে না।</p>
+<p>একটি ফাইলে সমস্যা হলে বাকিগুলোর কাজ থামে না। কারণটি ‘কাজের বিবরণ’ অংশে লাল রঙে লেখা থাকে।</p>
+
+<h2 id="mode">স্মার্ট OCR না ফোর্স OCR?</h2>
+<p>বেশির ভাগ সময় <b>স্মার্ট OCR</b> রাখুন। এটি প্রতিটি পৃষ্ঠা দেখে ঠিক করে পড়তে হবে কি না।</p>
+<table>
+<tr><th>পৃষ্ঠাটি যেমন</th><th>স্মার্ট OCR যা করে</th></tr>
+<tr><td>স্ক্যান বা ছবি</td><td>পড়ে, আর ছবির ওপর অদৃশ্য লেখা বসিয়ে দেয়। তখন PDF-এ লেখা খোঁজা ও কপি করা যায়।</td></tr>
+<tr><td>কম্পিউটারে তৈরি, লেখা ঠিক আছে</td><td>যেমন আছে তেমনই রাখে।</td></tr>
+<tr><td>বিজয় ধরনের পুরোনো ফন্টে লেখা</td><td>দেখতে বাংলা হলেও ভেতরে ইংরেজি অক্ষর থাকে, তাই নতুন করে পড়ে।</td></tr>
+<tr><td>আগের OCR-এর ভুল লেখা আছে</td><td>সেই লেখা সরিয়ে নতুন করে পড়ে।</td></tr>
+</table>
+<p><b>ফোর্স OCR</b> প্রতিটি পৃষ্ঠা নতুন করে পড়ে। স্মার্ট OCR কোনো পৃষ্ঠা বাদ দিয়েছে, অথচ সেখানকার লেখা কপি করলে ভুল আসে, এমন হলে এটি ব্যবহার করুন। নতুন PDF-এ আগের ট্যাগ ও ফর্মের ঘর হারিয়ে যেতে পারে।</p>
+
+<h2 id="results">চার ধরনের ফলাফল</h2>
+<table>
+<tr><th>ফরম্যাট</th><th>কখন কাজে লাগে</th></tr>
+<tr><td>সার্চ করা যায় এমন PDF</td><td>দেখতে হুবহু মূল নথির মতো, কিন্তু Ctrl+F দিয়ে বাংলা শব্দ খোঁজা যায়। সংরক্ষণ ও উদ্ধৃতির জন্য।</td></tr>
+<tr><td>ওয়ার্ড ফাইল (.docx)</td><td>লেখা সম্পাদনা করতে। শিরোনাম ও অনুচ্ছেদ আলাদা থাকে।</td></tr>
+<tr><td>সাধারণ টেক্সট (.txt)</td><td>শুধু লেখা, ইউনিকোডে। প্রতিটি পৃষ্ঠার শুরু চিহ্নিত থাকে।</td></tr>
+<tr><td>মার্কডাউন (.md)</td><td>ওয়েবসাইট, নোটের অ্যাপ বা AI টুলে দেওয়ার জন্য।</td></tr>
+</table>
+<p>চারটি ফলাফলেই একই লেখা থাকে।</p>
+
+<h2 id="quality">ভালো ফল পেতে</h2>
+<ul>
+<li><b>৩০০ DPI-তে স্ক্যান করুন।</b> লেখা খুব ছোট হলে ৪০০। তার বেশিতে লাভ হয় না, সময় লাগে।</li>
+<li><b>মোবাইলে ছবি তুললে</b> পাতা সমান রাখুন, ঠিক ওপর থেকে তুলুন, আলো যেন সব দিকে সমান পড়ে। হালকা ছায়া প্রোগ্রাম নিজেই সামলে নেয়।</li>
+<li><b>পৃষ্ঠা কাত বা আড়াআড়ি থাকলে</b> প্রোগ্রাম পড়ার সময় নিজেই সোজা করে নেয়।</li>
+<li><b>দাগ পড়া বা অস্পষ্ট পাতার জন্য</b> ‘অস্পষ্ট স্ক্যানে বাড়তি পরিষ্কার’ চালু করে আবার চেষ্টা করুন।</li>
+<li><b>সব সময় মিলিয়ে নিন।</b> কোনো OCR-ই শতভাগ নির্ভুল নয়। নাম, তারিখ, টাকার অঙ্ক আর উদ্ধৃতি মূল পাতার সঙ্গে মিলিয়ে দেখুন।</li>
+</ul>
+<p>পরিষ্কার আধুনিক ছাপায় ভুল প্রায় থাকে না। পুরোনো সিসার অক্ষরের বইয়ে প্রতি ১০০ অক্ষরে ৫ থেকে ১০টি ভুল হতে পারে, তাই সেগুলো সম্পাদনা করে নিতে হবে।</p>
+
+<h2 id="settings">টুলস ও সেটিংস</h2>
+<figure class="small">
+<img src="images/settings.png" alt="টুলস ও সেটিংস জানালা">
+</figure>
+<table>
+<tr><th>পাতা</th><th>কী আছে</th></tr>
+<tr><td>সাধারণ</td><td>প্রোগ্রামের ভাষা। একসঙ্গে কত পৃষ্ঠা পড়বে: কম্পিউটার ধীর হয়ে গেলে কমিয়ে দিন। ‘বাংলা পৃষ্ঠা দুবার পড়া হবে’ চালু থাকলে ভুল অনেক কমে, বিশেষ করে ঐ, ঔ, ঋ ও ঊ থাকা শব্দে।</td></tr>
+<tr><td>ফলাফল</td><td>ওয়ার্ড ফাইলের ফন্ট ও আকার, টেক্সট ফাইলে পৃষ্ঠার চিহ্ন।</td></tr>
+<tr><td>আপডেট</td><td>আপডেট খোঁজা, আগের সংস্করণে ফেরা।</td></tr>
+<tr><td>ডায়াগনস্টিক</td><td>প্রোগ্রামের সব অংশ ঠিক আছে কি না। <b>স্ব-পরীক্ষা চালান</b> চাপলে নমুনা নথি পড়ে মিলিয়ে দেখে।</td></tr>
+<tr><td>ইতিহাস</td><td>আগে কোন কোন ফাইলের কাজ হয়েছে।</td></tr>
+<tr><td>পরিচিতি</td><td>সংস্করণ, লাইসেন্স, সোর্স কোড ও এই নির্দেশিকা।</td></tr>
+</table>
+
+<h2 id="updates">আপডেট</h2>
+<p>OCR-এর জন্য ইন্টারনেট লাগে না, শুধু আপডেট খুঁজতে ও নামাতে লাগে। <b>আপডেট দেখুন</b> চাপলে প্রোগ্রাম, Tesseract, ভাষার মডেল ও OCRmyPDF-এর নতুন সংস্করণ আছে কি না দেখা যায়।</p>
+<ul>
+<li><b>সব আপডেট করুন</b> চাপলে যা যা আছে সব একসঙ্গে ইনস্টল হয়। চাইলে তালিকা থেকে একটি একটি করেও করা যায়।</li>
+<li>আপনার অনুমতি ছাড়া কিছুই ডাউনলোড বা ইনস্টল হয় না।</li>
+<li>OCR চলার সময় আপডেট ইনস্টল হয় না, কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করে।</li>
+<li>প্রতিটি ফাইলে প্রকাশকের স্বাক্ষর যাচাই হয়। কোনো আপডেট কাজ না করলে আগের সংস্করণ নিজে থেকেই ফিরে আসে।</li>
+<li>পরে কোনো অসুবিধা দেখলে ‘টুলস ও সেটিংস’-এর ‘আপডেট’ পাতায় <b>আগের সংস্করণ ফেরান</b> চাপুন।</li>
+</ul>
+<p>প্রোগ্রামটি নিজে আপডেট হওয়ার সময় একবার বন্ধ হয়ে আবার খোলে। আপনার সেটিংস ও ফাইল যেমন ছিল তেমনই থাকে।</p>
+
+<h2 id="problems">সমস্যা হলে</h2>
+<table class="long">
+<tr><th>যা দেখছেন</th><th>যা করবেন</th></tr>
+<tr><td>“এই PDF সুরক্ষিত”</td><td>PDF-টিতে পাসওয়ার্ড বা বাধা আছে। যে প্রোগ্রামে তৈরি, সেখান থেকে সুরক্ষা ছাড়া একটি কপি রেখে সেটি যোগ করুন।</td></tr>
+<tr><td>“ফাইলটি নষ্ট”</td><td>অন্য প্রোগ্রামে ফাইলটি খোলে কি না দেখুন। খুললে নতুন নামে সংরক্ষণ করে সেটি দিন।</td></tr>
+<tr><td>“ওই ফোল্ডারে ফলাফল সংরক্ষণ করা যায়নি”</td><td>অন্য ফোল্ডার বাছুন, যেমন Documents। আগের ফলাফল ওয়ার্ডে খোলা থাকলে বন্ধ করুন।</td></tr>
+<tr><td>লেখায় অনেক ভুল</td><td>‘নথির ভাষা’ ঠিক আছে কি না দেখুন। পাতাটি বড় করে দেখুন: নিজে পড়তে কষ্ট হলে প্রোগ্রামও ভুল করবে। আরও পরিষ্কার স্ক্যান নিন।</td></tr>
+<tr><td>কম্পিউটার ধীর হয়ে গেছে</td><td>‘টুলস ও সেটিংস’-এর ‘সাধারণ’ পাতায় একসঙ্গে পড়ার পৃষ্ঠাসংখ্যা কমান।</td></tr>
+<tr><td>ওয়ার্ডে বাংলা অক্ষর ভাঙা দেখায়</td><td>সব লেখা বেছে ফন্ট <b>Nirmala UI</b> দিন। এটি Windows-এর সঙ্গেই থাকে।</td></tr>
+<tr><td>প্রোগ্রাম চালু হয় না বা বারবার থেমে যায়</td><td>আবার ইনস্টল করুন। আপনার সেটিংস থাকবে। তাতেও না হলে ‘ডায়াগনস্টিক’ পাতা থেকে <b>ডায়াগনস্টিক লগ সংরক্ষণ</b> করে প্রকাশককে পাঠান। লগে নথির লেখা থাকে না, তবে ফাইলের নাম থাকতে পারে।</td></tr>
+</table>
+
+<h2 id="files">ফাইল, গোপনীয়তা ও আনইনস্টল</h2>
+<p>আপনার নথি বা তার লেখা কোথাও পাঠানো হয় না। প্রোগ্রামটি ইন্টারনেটে যায় শুধু আপডেট খুঁজতে।</p>
+<table>
+<tr><th>কী</th><th>কোথায়</th></tr>
+<tr><td>ফলাফল</td><td>আপনার বেছে নেওয়া ফোল্ডার। শুরুতে <code>Documents\Bangla OCR Studio</code></td></tr>
+<tr><td>প্রোগ্রাম</td><td><code>%LOCALAPPDATA%\Programs\BanglaOCRStudio</code></td></tr>
+<tr><td>সেটিংস ও ইতিহাস</td><td><code>%APPDATA%\BanglaOCRStudio</code></td></tr>
+<tr><td>লগ ও অস্থায়ী ফাইল</td><td><code>%LOCALAPPDATA%\BanglaOCRStudio</code></td></tr>
+</table>
+<p><b>আনইনস্টল করতে</b> Windows-এর Settings → Apps-এ গিয়ে Bangla OCR Studio বেছে Uninstall চাপুন। সেটিংস ও ইতিহাসও মুছবেন কি না, তখন জিজ্ঞেস করা হবে। আপনার নথি ও ফলাফল কখনো মোছে না।</p>
+
+<h2 id="limits">যা এখনো পারে না</h2>
+<ul>
+<li><b>হাতের লেখা</b> পড়তে পারে না।</li>
+<li><b>৳ চিহ্ন</b> চিনতে পারে না, অন্য চিহ্ন হিসেবে পড়ে।</li>
+<li><b>ছক</b> পড়ে, কিন্তু ঘরগুলো আলাদা রাখে না। লেখা সারি ধরে পাশাপাশি আসে।</li>
+<li><b>অনেক পুরোনো বই</b>, বিশেষ করে ১৯৮০ সালের আগের লাইনোটাইপ ছাপায়, ভুল তুলনামূলক বেশি হয়।</li>
+</ul>
+
+<h2>লাইসেন্স</h2>
+<p>Bangla OCR Studio মুক্ত সফটওয়্যার, লাইসেন্স GNU Affero General Public License, সংস্করণ ৩ বা পরবর্তী। আপনি এটি ব্যবহার, বিতরণ ও পরিবর্তন করতে পারেন। পরিবর্তিত সংস্করণ অন্যকে দিলে তার সোর্স কোডও একই লাইসেন্সে দিতে হবে। কোনো ওয়ারেন্টি নেই। Tesseract, OCRmyPDF, Qt ও অন্যান্য সফটওয়্যারের লাইসেন্স প্রোগ্রামের <code>LICENSES</code> ফোল্ডারে আছে।</p>
+</body>
+</html>

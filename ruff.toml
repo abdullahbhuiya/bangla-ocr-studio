@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["vendor", "build", "dist"]
+
+[lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+ignore = ["E501", "B905"]  # long Bengali strings stay on one line
+
+[lint.per-file-ignores]
+"tests/*" = ["E402"]
+"training/*" = ["E402"]
+"scripts/*" = ["E402"]
+"docs/*" = ["E402"]
