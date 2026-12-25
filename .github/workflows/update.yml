@@ -18,6 +18,10 @@ on:
         description: Make a release even if nothing changed
         type: boolean
         default: false
+      second:
+        description: Leave this empty. It is used when the first try failed
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [app/version.py]  # a new version of the program itself
@@ -192,7 +196,7 @@ jobs:
     needs: [check, build, install, publish]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: write
       issues: write
@@ -210,6 +214,8 @@ jobs:
           JOBS: ${{ toJSON(needs) }}
           REJECTED: ${{ needs.build.outputs.rejected }}
           HAS_KEY: ${{ needs.publish.outputs.has_key }}
+          SECOND: ${{ inputs.second && '--second' || '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
@@ -218,4 +224,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/python" scripts/automation_tools.py > "$RUNNER_TEMP/tools.txt"
           "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --require-hashes --only-binary :all: -r "$RUNNER_TEMP/tools.txt"
-          "$RUNNER_TEMP/tools/bin/python" scripts/auto_report.py --repo "$GITHUB_REPOSITORY" --run "$RUN" --plan plan
+          "$RUNNER_TEMP/tools/bin/python" scripts/auto_report.py --repo "$GITHUB_REPOSITORY" --run "$RUN" --plan plan $SECOND $FORCE

@@ -43,17 +43,17 @@ def get(url: str) -> bytes:
     token = os.environ.get("GITHUB_TOKEN")
     if token and url.startswith(API):
         headers["Authorization"] = f"Bearer {token}"
-    for attempt in range(1, 5):
+    for attempt in range(9):  # about four minutes, because nobody is there to try again
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
-            if exc.code < 500 and exc.code != 429 or attempt == 4:
+            if exc.code < 500 and exc.code != 429 or attempt == 8:
                 raise
         except (urllib.error.URLError, TimeoutError, ConnectionError):
-            if attempt == 4:
+            if attempt == 8:
                 raise
-        time.sleep(5 * attempt)
+        time.sleep(min(60, 2**attempt * 3))
     raise AssertionError
 
 

@@ -13,9 +13,21 @@ import argparse
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from _common import ROOT, stop
+
+
+def patiently(command: list[str], attempts: int = 4) -> None:
+    """Uploads of this size fail now and then."""
+    for attempt in range(1, attempts + 1):
+        if subprocess.run(command, check=False).returncode == 0:
+            return
+        if attempt < attempts:
+            print(f"Attempt {attempt} failed, trying again.", flush=True)
+            time.sleep(30 * attempt)
+    raise subprocess.CalledProcessError(1, command)
 
 
 def main() -> None:
@@ -56,8 +68,8 @@ def main() -> None:
     create = [gh, "release", "create", arguments.tag, *base, "--draft", "--title", arguments.title, *notes, *target]
     subprocess.run(create, check=True)
     try:
-        subprocess.run([gh, "release", "upload", arguments.tag, *base, *map(str, files)], check=True)
-        subprocess.run([gh, "release", "edit", arguments.tag, *base, "--draft=false", "--latest"], check=True)
+        patiently([gh, "release", "upload", arguments.tag, *base, *map(str, files), "--clobber"])
+        patiently([gh, "release", "edit", arguments.tag, *base, "--draft=false", "--latest"])
     except subprocess.CalledProcessError:
         subprocess.run([gh, "release", "delete", arguments.tag, *base, "--yes"], check=False)  # half a draft
         stop("the upload failed; nothing was published")

@@ -32,6 +32,14 @@ function Test-VendorFile([string]$Path, $Entry) {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $Entry.sha256
 }
 
+function Test-Busy($Problem) {
+    # The server answered, but cannot help at the moment. That passes, unlike a missing connection.
+    $response = $Problem.Exception.PSObject.Properties['Response']
+    if (-not $response -or -not $response.Value) { return $false }
+    $status = [int]$response.Value.StatusCode
+    return $status -ge 500 -or $status -eq 429
+}
+
 $bad = @()
 $fetched = 0
 foreach ($entry in $lock.files) {
@@ -42,14 +50,16 @@ foreach ($entry in $lock.files) {
 
     $partial = "$target.part"
     $done = $false
-    for ($attempt = 1; $attempt -le 3 -and -not $done; $attempt++) {
+    $attempts = 3
+    for ($attempt = 1; $attempt -le $attempts -and -not $done; $attempt++) {
         Write-Host ("Downloading {0} ({1:N1} MB)" -f $entry.file, ($entry.size / 1MB))
         try {
             Invoke-WebRequest -Uri $entry.url -OutFile $partial -UseBasicParsing
             $done = $true
         } catch {
-            Write-Warning "Attempt $attempt failed: $($_.Exception.Message)"
-            Start-Sleep -Seconds (3 * $attempt)
+            if (Test-Busy $_) { $attempts = 9 }
+            Write-Warning "Attempt $attempt of $attempts failed: $($_.Exception.Message)"
+            if ($attempt -lt $attempts) { Start-Sleep -Seconds ([Math]::Min(60, 3 * [Math]::Pow(2, $attempt - 1))) }
         }
     }
     if (-not $done) { throw "Could not download $($entry.url). Check the internet connection and run this script again." }

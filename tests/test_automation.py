@@ -370,6 +370,17 @@ def test_an_unknown_licence_stops_the_build(tmp_path):
         licenses.check_dlls(tmp_path)
 
 
+def test_a_second_try_before_the_owner_is_told():
+    fine = {"check": "success", "build": "success", "install": "success", "publish": "success"}
+    again = auto_report.worth_another_try
+    assert not again(fine, True, False)
+    assert again({**fine, "build": "failure", "install": "skipped", "publish": "skipped"}, False, False)
+    assert not again({**fine, "build": "failure", "install": "skipped", "publish": "skipped"}, False, True)
+    assert not again({**fine, "publish": "failure"}, False, False)  # without the key, trying again is no use
+    assert again({**fine, "publish": "failure"}, True, False)
+    assert not again({**fine, "build": "cancelled", "install": "skipped", "publish": "skipped"}, False, False)
+
+
 def test_release_notes_in_both_languages(monkeypatch, tmp_path):
     file = tmp_path / "CHANGELOG.md"
     monkeypatch.setattr(auto_update, "CHANGELOG", file)

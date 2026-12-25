@@ -25,7 +25,7 @@ The program never downloads anything from Tesseract, OCRmyPDF or the other proje
 | Publish | Signs the list and publishes the packages and a new installer. Saves the new version numbers in the repository. Then downloads everything again, as the program would |
 | Report | Opens an issue in Bengali if you are needed, and closes it when all is well again |
 
-If nothing is new, it stops after the first step. If a step fails, nothing is published and users keep what they have.
+If nothing is new, it stops after the first step. If a step fails, nothing is published and users keep what they have. Everything is then tried once more after ten minutes, because servers are sometimes busy, and you hear of it only if that fails too. The week after, it starts afresh.
 
 ### What it does not take
 

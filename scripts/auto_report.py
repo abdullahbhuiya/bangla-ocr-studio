@@ -2,9 +2,12 @@
 
     python scripts/auto_report.py --repo OWNER/REPO --run ADDRESS --plan plan
 
-Keeps one issue open for as long as something needs attention and closes it
-when everything is in order again. The issue is in Bengali, like the program.
-It also keeps the weekly schedule alive, which GitHub switches off after 60
+If a step failed, everything is tried once more before the owner hears of it,
+because most failures come from a server that did not answer. After that, one
+issue stays open for as long as something needs attention, and is closed when
+everything is in order again. It is in Bengali, like the program.
+
+This script also keeps the weekly schedule alive, which GitHub switches off after 60
 days without a change in the repository.
 """
 
@@ -16,6 +19,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -31,10 +35,21 @@ STEPS = {
 BUSY_DAYS = 45
 
 
-def describe(jobs: dict[str, str], plan: dict, rejected: dict[str, str], has_key: bool, run: str) -> str:
+def failures(jobs: dict[str, str]) -> list[str]:
+    return [name for name in STEPS if jobs.get(name) in ("failure", "cancelled")]
+
+
+def worth_another_try(jobs: dict[str, str], has_key: bool, second: bool) -> bool:
+    failed = failures(jobs)
+    if second or not failed or "cancelled" in jobs.values():  # the owner may have stopped it
+        return False
+    return failed != ["publish"] or has_key
+
+
+def describe(jobs: dict[str, str], plan: dict, rejected: dict[str, str], has_key: bool, run: str, second: bool = False) -> str:
     """The text of the issue, or nothing if all is well."""
     parts = []
-    failed = [name for name in STEPS if jobs.get(name) in ("failure", "cancelled")]
+    failed = failures(jobs)
     if failed == ["publish"] and not has_key:
         parts.append(
             "**স্বাক্ষরের কী বসানো নেই।** নতুন সংস্করণ তৈরি ও পরীক্ষা হয়ে আছে, কিন্তু প্রকাশ করা যায়নি।\n\n"
@@ -43,7 +58,7 @@ def describe(jobs: dict[str, str], plan: dict, rejected: dict[str, str], has_key
         )
     elif failed:
         parts.append(
-            f"**এই সপ্তাহের আপডেট শেষ হয়নি।** যে ধাপে আটকেছে: {STEPS[failed[0]]}। ব্যবহারকারীদের কিছু হয়নি, তাঁদের কাছে "
+            f"**এই সপ্তাহের আপডেট শেষ হয়নি।** {'দুবার চেষ্টা করা হয়েছে। ' if second else ''}যে ধাপে আটকেছে: {STEPS[failed[0]]}। ব্যবহারকারীদের কিছু হয়নি, তাঁদের কাছে "
             "আগের সংস্করণই আছে। আগামী সপ্তাহে নিজে থেকে আবার চেষ্টা হবে।"
         )
     if rejected:
@@ -100,14 +115,23 @@ def main() -> None:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run", required=True)
     parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--second", action="store_true", help="this was already the second try")
+    parser.add_argument("--force", action="store_true", help="pass on that a release was asked for")
     arguments = parser.parse_args()
     jobs = {name: job["result"] for name, job in json.loads(os.environ["JOBS"]).items()}
     path = arguments.plan / "plan.json"
     plan = load(path) if path.exists() else {"groups": {}, "beyond": []}
     rejected = json.loads(os.environ.get("REJECTED") or "{}")
-    text = describe(jobs, plan, rejected, os.environ.get("HAS_KEY") == "true", arguments.run)
-    print(text or "Nothing needs attention.")
-    update_issue(arguments.repo, text, arguments.run)
+    has_key = os.environ.get("HAS_KEY") == "true"
+    if worth_another_try(jobs, has_key, arguments.second):
+        print(f"{failures(jobs)[0]} failed. Trying everything once more in ten minutes.", flush=True)
+        time.sleep(600)
+        force = f"force={str(arguments.force).lower()}"
+        gh("workflow", "run", "update.yml", "--repo", arguments.repo, "--ref", "main", "--field", "second=true", "--field", force)
+    else:
+        text = describe(jobs, plan, rejected, has_key, arguments.run, arguments.second)
+        print(text or "Nothing needs attention.")
+        update_issue(arguments.repo, text, arguments.run)
     keep_schedule(arguments.repo)
 
 
